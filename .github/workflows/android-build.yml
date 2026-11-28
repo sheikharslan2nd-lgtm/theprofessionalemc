@@ -15,8 +15,11 @@ jobs:
       - name: Checkout source
         uses: actions/checkout@v4
 
-      - name: Extract Android project
-        run: unzip -o TheProfessionalEMC-Android-Project.zip -d .
+      - name: Extract project ZIP
+        run: |
+          unzip -o TheProfessionalEMC-Android-Project.zip -d ./project
+          echo "Extracted files:"
+          find ./project -name settings.gradle
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -33,11 +36,15 @@ jobs:
           gradle-version: '8.9'
 
       - name: Build APK
-        working-directory: ./TheProfessionalEMC-Android
-        run: gradle --no-daemon assembleDebug
+        run: |
+          PROJECT_DIR=$(dirname "$(find ./project -name settings.gradle -print -quit)")
+          echo "Project directory: $PROJECT_DIR"
+          test -n "$PROJECT_DIR"
+          cd "$PROJECT_DIR"
+          gradle --no-daemon assembleDebug
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
           name: The-Professional-EMC-APK
-          path: TheProfessionalEMC-Android/app/build/outputs/apk/debug/app-debug.apk
+          path: project/**/app/build/outputs/apk/debug/app-debug.apk
